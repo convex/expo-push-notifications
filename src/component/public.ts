@@ -182,6 +182,8 @@ export const getNotification = query({
       ...notificationFields,
       state: notificationState,
       numPreviousFailures: v.number(),
+      expoTicketId: v.optional(v.string()),
+      errorMessage: v.optional(v.string()),
       _creationTime: v.number(),
     }),
   ),
@@ -190,9 +192,22 @@ export const getNotification = query({
     if (!notification) {
       return null;
     }
-    const { metadata, numPreviousFailures, state, _creationTime } =
-      notification;
-    return { ...metadata, numPreviousFailures, state, _creationTime };
+    const {
+      metadata,
+      numPreviousFailures,
+      state,
+      expoTicketId,
+      errorMessage,
+      _creationTime,
+    } = notification;
+    return {
+      ...metadata,
+      numPreviousFailures,
+      state,
+      expoTicketId,
+      errorMessage,
+      _creationTime,
+    };
   },
 });
 
@@ -204,6 +219,8 @@ export const getNotificationsForUser = query({
       id: v.id("notifications"),
       state: notificationState,
       numPreviousFailures: v.number(),
+      expoTicketId: v.optional(v.string()),
+      errorMessage: v.optional(v.string()),
       _creationTime: v.number(),
     }),
   ),
@@ -221,11 +238,21 @@ export const getNotificationsForUser = query({
       .order("desc")
       .take(args.limit ?? DEFAULT_LIMIT);
     return notifications.map(
-      ({ _id, metadata, state, numPreviousFailures, _creationTime }) => ({
+      ({
+        _id,
+        metadata,
+        state,
+        numPreviousFailures,
+        expoTicketId,
+        errorMessage,
+        _creationTime,
+      }) => ({
         id: _id,
         ...metadata,
         state: state,
         numPreviousFailures: numPreviousFailures,
+        expoTicketId,
+        errorMessage,
         _creationTime,
       }),
     );

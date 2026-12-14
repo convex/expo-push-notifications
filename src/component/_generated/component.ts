@@ -44,7 +44,9 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           channelId?: string;
           collapseId?: string;
           data?: any;
+          errorMessage?: string;
           expiration?: number;
+          expoTicketId?: string;
           interruptionLevel?:
             "active" | "critical" | "passive" | "time-sensitive";
           mutableContent?: boolean;
@@ -83,7 +85,9 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           channelId?: string;
           collapseId?: string;
           data?: any;
+          errorMessage?: string;
           expiration?: number;
+          expoTicketId?: string;
           id: string;
           interruptionLevel?:
             "active" | "critical" | "passive" | "time-sensitive";

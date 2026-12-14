@@ -343,7 +343,7 @@ describe("push notification pipeline", () => {
       },
     });
 
-    const notification = await t.run(async (ctx: any) => ctx.db.get("notifications", id));
+    const notification = await t.query(api.public.getNotification, { id });
     expect(notification?.state).toBe("delivered");
     expect(notification?.expoTicketId).toBe("ticket-1");
     expect(notification?.errorMessage).toBeUndefined();

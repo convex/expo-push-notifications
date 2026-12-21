@@ -181,6 +181,20 @@ export const processBatch = internalMutation({
   },
 });
 
+/**
+ * @deprecated Upgrade shim. Older versions scheduled this by name to run their
+ * own loop, so a deployment may upgrade with a run still pending. Hand its queue
+ * to the batch worker.
+ */
+export const makeBatch = internalMutation({
+  args: { reloop: v.boolean(), segment: v.number() },
+  returns: v.null(),
+  handler: async (ctx) => {
+    await pingWorker(ctx);
+    return null;
+  },
+});
+
 export const onPushComplete = notificationPool.defineOnComplete({
   context: v.object({
     notificationIds: v.array(v.id("notifications")),

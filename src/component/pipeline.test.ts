@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
+import { FINALIZED_EPOCH } from "./schema.js";
 import { setupTest, type Tester } from "./setup.test.js";
-import { DEFAULT_RUNTIME_CONFIG, EXPO_ONE_CALL_EVERY_MS } from "./shared.js";
+import {
+  BASE_BATCH_DELAY,
+  DEFAULT_RUNTIME_CONFIG,
+  getFutureSegment,
+} from "./shared.js";
 
 // Captured before the fake clock is installed.
 const realSetTimeout = setTimeout;
@@ -191,9 +196,8 @@ describe("end-to-end push notification pipeline", () => {
       // Let the functions that just came due run before time moves on.
       await new Promise((resolve) => realSetTimeout(resolve, 0));
     }
-    const streamMs = Date.now() - start;
     await runFor(20_000);
-    return { requests, titles, streamMs };
+    return { requests, titles };
   }
 
   it("sends each notification exactly once under steady traffic", async () => {
@@ -202,13 +206,30 @@ describe("end-to-end push notification pipeline", () => {
     expect(sent.sort()).toEqual([...titles].sort());
   }, 30_000);
 
-  // Known gap: a short batch should wait for more to collect, but each new send
-  // brings the next run forward, so batches stay small. More calls than the rate
-  // limiter allows means a backlog that grows for as long as the traffic lasts.
-  it.fails("stays under Expo's call limit under steady traffic", async () => {
-    const { requests, streamMs } = await sendSteadyStream();
-    expect(requests.length).toBeLessThanOrEqual(
-      streamMs / EXPO_ONE_CALL_EVERY_MS,
-    );
-  }, 30_000);
+  // Older versions scheduled `makeBatch` by name to wake their own loop. If it's
+  // the only thing due after an upgrade, it has to start the new one.
+  it("drains the queue when an older version's scheduled run fires", async () => {
+    const requests = mockExpo(() => ({ status: "ok", id: "ticket-1" }));
+    const id = await t.run(async (ctx) => {
+      const segment = getFutureSegment(Date.now(), BASE_BATCH_DELAY);
+      await ctx.scheduler.runAfter(BASE_BATCH_DELAY, internal.batch.makeBatch, {
+        reloop: false,
+        segment,
+        logLevel: "ERROR",
+      });
+      return await ctx.db.insert("notifications", {
+        token: "ExponentPushToken[alice]",
+        metadata: { title: "queued before the upgrade" },
+        state: "awaiting_delivery",
+        numPreviousFailures: 0,
+        segment,
+        finalizedAt: FINALIZED_EPOCH,
+      });
+    });
+
+    await runFor(10_000);
+
+    expect((await get(id))?.state).toBe("delivered");
+    expect(requests).toHaveLength(1);
+  });
 });

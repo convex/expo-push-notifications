@@ -1,12 +1,7 @@
 import { v } from "convex/values";
 import { Workpool } from "@convex-dev/workpool";
 import type { ComponentApi as WorkpoolComponentApi } from "@convex-dev/workpool/_generated/component.js";
-import {
-  ping,
-  vBatchQueryArgs,
-  vBatchResult,
-  vWorkerResult,
-} from "@convex-dev/batch-worker";
+import { defineBatchWorkerValidators, ping } from "@convex-dev/batch-worker";
 import { components, internal } from "./_generated/api.js";
 import type { MutationCtx as RawMutationCtx } from "./_generated/server.js";
 import type { Doc, Id } from "./_generated/dataModel.js";
@@ -87,6 +82,11 @@ export async function startWorker(ctx: RawMutationCtx) {
   await ctx.runMutation(components.batchWorker.lib.start, { name: WORKER_NAME });
 }
 
+const { vQueryArgs, vQueryReturns, vMutationArgs, vMutationReturns } =
+  defineBatchWorkerValidators({
+    batch: { notificationIds: v.array(v.id("notifications")) },
+  });
+
 /**
  * Work query: returns the next batch of eligible notifications, or `idle`. When
  * the only pending work is scheduled for a future segment (a retry waiting out
@@ -97,10 +97,8 @@ export async function startWorker(ctx: RawMutationCtx) {
  * batch-worker invokes it with only `{ name }`.
  */
 export const getBatch = internalQuery({
-  args: vBatchQueryArgs,
-  returns: vBatchResult(
-    v.object({ notificationIds: v.array(v.id("notifications")) }),
-  ),
+  args: vQueryArgs,
+  returns: vQueryReturns,
   handler: async (ctx) => {
     const segment = getSegment(Date.now());
     const eligible = await getEligibleNotificationsForBatch(
@@ -135,8 +133,8 @@ export const getBatch = internalQuery({
  * batch args.
  */
 export const processBatch = internalMutation({
-  args: { notificationIds: v.array(v.id("notifications")) },
-  returns: vWorkerResult,
+  args: vMutationArgs,
+  returns: vMutationReturns,
   handler: async (ctx, args) => {
     const options = await getRuntimeConfig(ctx);
     const docs = await Promise.all(

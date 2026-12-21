@@ -92,9 +92,6 @@ const { vQueryArgs, vQueryReturns, vMutationArgs, vMutationReturns } =
  * the only pending work is scheduled for a future segment (a retry waiting out
  * its backoff), returns `idle` with a `timeoutMs` so the loop wakes when it's
  * due.
- *
- * Uses vanilla `internalQuery` (not the logLevel-wrapped one) because
- * batch-worker invokes it with only `{ name }`.
  */
 export const getBatch = internalQuery({
   args: vQueryArgs,
@@ -128,9 +125,6 @@ export const getBatch = internalQuery({
  * them `in_progress` (which removes them from the eligible set so the next
  * query won't return them again), and hands the concrete Expo send to workpool.
  * Returning nothing re-runs immediately to drain the rest.
- *
- * Uses vanilla `internalMutation` because batch-worker invokes it with only the
- * batch args.
  */
 export const processBatch = internalMutation({
   args: vMutationArgs,

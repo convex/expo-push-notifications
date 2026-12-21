@@ -1,5 +1,5 @@
 ---
-"@convex-dev/expo-push-notifications": patch
+"@convex-dev/expo-push-notifications": minor
 ---
 
 Run the batching loop on `@convex-dev/batch-worker`, which restarts itself if it

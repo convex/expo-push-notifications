@@ -21,8 +21,14 @@ type ExpoTicket =
   | { status: "ok"; id: string }
   | { status: "error"; message: string; details?: { error: string } };
 
-/** Mock Expo's API, recording each request and when it arrived. */
-function mockExpo(respond: (message: ExpoMessage, call: number) => ExpoTicket) {
+/**
+ * Mock Expo's API, recording each request and when it arrived. Replies take
+ * `replyDelayMs`.
+ */
+function mockExpo(
+  respond: (message: ExpoMessage, call: number) => ExpoTicket,
+  replyDelayMs = 0,
+) {
   const requests: { at: number; messages: ExpoMessage[] }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -30,6 +36,9 @@ function mockExpo(respond: (message: ExpoMessage, call: number) => ExpoTicket) {
       const messages = JSON.parse(init.body as string) as ExpoMessage[];
       const call = requests.length;
       requests.push({ at: Date.now(), messages });
+      if (replyDelayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, replyDelayMs));
+      }
       return new Response(
         JSON.stringify({ data: messages.map((m) => respond(m, call)) }),
         { status: 200 },
@@ -199,6 +208,32 @@ describe("end-to-end push notification pipeline", () => {
     await runFor(20_000);
     return { requests, titles };
   }
+
+  it("retries even if Expo replies after the loop has gone idle", async () => {
+    // The loop stops looking for work a couple of seconds after the last batch,
+    // so a retry recorded later than that has to wake it up again.
+    const requests = mockExpo(
+      (_message, call) =>
+        call === 0
+          ? {
+              status: "error",
+              message: "rate exceeded",
+              details: { error: "MessageRateExceeded" },
+            }
+          : { status: "ok", id: `ticket-${call}` },
+      5_000,
+    );
+
+    const id = await send("alice");
+    await runFor(60_000);
+
+    expect(requests).toHaveLength(2);
+    expect(await get(id)).toMatchObject({
+      state: "delivered",
+      expoTicketId: "ticket-1",
+      numPreviousFailures: 1,
+    });
+  });
 
   it("sends each notification exactly once under steady traffic", async () => {
     const { requests, titles } = await sendSteadyStream();

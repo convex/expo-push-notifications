@@ -34,7 +34,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-native": "0.89.1",
-    "react-native-gesture-handler": "~2.33.0",
+    "react-native-gesture-handler": "~3.5.0",
     "react-native-reanimated": "~4.8.0",
     "react-native-safe-area-context": "~5.11.0",
     "react-native-screens": "~4.31.0",

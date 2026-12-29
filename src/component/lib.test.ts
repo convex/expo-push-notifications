@@ -107,6 +107,32 @@ describe("push notification pipeline", () => {
     expect(stored!.metadata).toEqual(notification);
   });
 
+  it("rejects a relevanceScore that Expo would fail the whole batch for", async () => {
+    await t.mutation(api.public.recordPushNotificationToken, {
+      userId: "user-1",
+      pushToken: "ExponentPushToken[abc123]",
+      logLevel: "ERROR",
+    });
+    for (const relevanceScore of [-0.1, 1.1, NaN]) {
+      const args = {
+        userId: "user-1",
+        notification: { title: "hello", relevanceScore },
+      };
+      await expect(
+        t.mutation(api.public.sendPushNotification, {
+          ...args,
+          logLevel: "ERROR",
+        }),
+      ).rejects.toThrow("relevanceScore must be between 0 and 1");
+      await expect(
+        t.mutation(api.public.sendPushNotificationBatch, {
+          notifications: [args],
+          logLevel: "ERROR",
+        }),
+      ).rejects.toThrow("relevanceScore must be between 0 and 1");
+    }
+  });
+
   it("maps Expo success/error response items", async () => {
     const id1 = await t.run(async (ctx: any) =>
       ctx.db.insert("notifications", {

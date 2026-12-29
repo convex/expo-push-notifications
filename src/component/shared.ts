@@ -200,6 +200,7 @@ export type NotificationFields = {
    *
    * A score between 0 and 1 that the system uses to pick which notification to
    * feature in a summary. Higher is more relevant. Maps to aps.relevance-score.
+   * Sending throws a ConvexError if it is out of range.
    */
   relevanceScore?: number;
 

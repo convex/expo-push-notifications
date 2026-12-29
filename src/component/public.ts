@@ -138,6 +138,19 @@ async function sendPushNotificationHandler(
   ctx: MutationCtx,
   args: Infer<typeof sendPushNotificationArgs>,
 ) {
+  const { relevanceScore } = args.notification;
+  // Expo rejects the whole request, so this would fail the rest of its batch.
+  if (
+    relevanceScore !== undefined &&
+    !(relevanceScore >= 0 && relevanceScore <= 1)
+  ) {
+    throw new ConvexError({
+      code: "InvalidRelevanceScore",
+      message: "relevanceScore must be between 0 and 1",
+      userId: args.userId,
+      relevanceScore,
+    });
+  }
   const token = await ctx.db
     .query("pushTokens")
     .withIndex("userId", (q) => q.eq("userId", args.userId))

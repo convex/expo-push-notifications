@@ -43,15 +43,19 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           categoryId?: string;
           channelId?: string;
           collapseId?: string;
+          contentAvailable?: boolean;
           data?: any;
           errorMessage?: string;
           expiration?: number;
           expoTicketId?: string;
+          filterCriteria?: string;
+          icon?: string;
           interruptionLevel?:
             "active" | "critical" | "passive" | "time-sensitive";
           mutableContent?: boolean;
           numPreviousFailures: number;
           priority?: "default" | "normal" | "high";
+          relevanceScore?: number;
           sound?: string | null;
           state:
             | "awaiting_delivery"
@@ -63,6 +67,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | "unable_to_deliver";
           subtitle?: string;
           tag?: string;
+          targetContentId?: string;
+          threadId?: string;
           title?: string;
           ttl?: number;
         },
@@ -84,16 +90,20 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           categoryId?: string;
           channelId?: string;
           collapseId?: string;
+          contentAvailable?: boolean;
           data?: any;
           errorMessage?: string;
           expiration?: number;
           expoTicketId?: string;
           id: string;
+          filterCriteria?: string;
+          icon?: string;
           interruptionLevel?:
             "active" | "critical" | "passive" | "time-sensitive";
           mutableContent?: boolean;
           numPreviousFailures: number;
           priority?: "default" | "normal" | "high";
+          relevanceScore?: number;
           sound?: string | null;
           state:
             | "awaiting_delivery"
@@ -105,6 +115,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | "unable_to_deliver";
           subtitle?: string;
           tag?: string;
+          targetContentId?: string;
+          threadId?: string;
           title?: string;
           ttl?: number;
         }>,
@@ -172,15 +184,21 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             categoryId?: string;
             channelId?: string;
             collapseId?: string;
+            contentAvailable?: boolean;
             data?: any;
             expiration?: number;
+            filterCriteria?: string;
+            icon?: string;
             interruptionLevel?:
               "active" | "critical" | "passive" | "time-sensitive";
             mutableContent?: boolean;
             priority?: "default" | "normal" | "high";
+            relevanceScore?: number;
             sound?: string | null;
             subtitle?: string;
             tag?: string;
+            targetContentId?: string;
+            threadId?: string;
             title?: string;
             ttl?: number;
           };
@@ -203,15 +221,21 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               categoryId?: string;
               channelId?: string;
               collapseId?: string;
+              contentAvailable?: boolean;
               data?: any;
               expiration?: number;
+              filterCriteria?: string;
+              icon?: string;
               interruptionLevel?:
                 "active" | "critical" | "passive" | "time-sensitive";
               mutableContent?: boolean;
               priority?: "default" | "normal" | "high";
+              relevanceScore?: number;
               sound?: string | null;
               subtitle?: string;
               tag?: string;
+              targetContentId?: string;
+              threadId?: string;
               title?: string;
               ttl?: number;
             };

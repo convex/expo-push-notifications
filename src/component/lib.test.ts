@@ -81,6 +81,32 @@ describe("push notification pipeline", () => {
     expect(notification!.metadata.tag).toBe("task-assigned");
   });
 
+  it("stores the other Expo message fields", async () => {
+    const notification = {
+      title: "hello",
+      contentAvailable: true,
+      targetContentId: "chat-window",
+      relevanceScore: 0.5,
+      filterCriteria: "work",
+      icon: "myicon",
+      threadId: "chat-1",
+    };
+    await t.mutation(api.public.recordPushNotificationToken, {
+      userId: "user-1",
+      pushToken: "ExponentPushToken[abc123]",
+      logLevel: "ERROR",
+    });
+    const id = await t.mutation(api.public.sendPushNotification, {
+      userId: "user-1",
+      notification,
+      logLevel: "ERROR",
+    });
+    const stored = await t.run(
+      async (ctx: any) => await ctx.db.get("notifications", id!),
+    );
+    expect(stored!.metadata).toEqual(notification);
+  });
+
   it("maps Expo success/error response items", async () => {
     const id1 = await t.run(async (ctx: any) =>
       ctx.db.insert("notifications", {

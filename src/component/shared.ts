@@ -27,6 +27,12 @@ export const notificationFields = {
   mutableContent: v.optional(v.boolean()),
   collapseId: v.optional(v.string()),
   tag: v.optional(v.string()),
+  contentAvailable: v.optional(v.boolean()),
+  targetContentId: v.optional(v.string()),
+  relevanceScore: v.optional(v.number()),
+  filterCriteria: v.optional(v.string()),
+  icon: v.optional(v.string()),
+  threadId: v.optional(v.string()),
 };
 
 /**
@@ -36,10 +42,17 @@ export type NotificationFields = {
   /**
    * iOS Only
    *
-   * When this is set to true, the notification will cause the iOS app to start in the background to run a background task.
-   * Your app needs to be configured to support this.
+   * @deprecated Use `contentAvailable`, which takes precedence if both are set.
    */
   _contentAvailable?: boolean;
+
+  /**
+   * iOS Only
+   *
+   * When this is set to true, the notification will cause the iOS app to start in the background to run a background task.
+   * Your app needs to be configured to support this. Maps to aps.content-available.
+   */
+  contentAvailable?: boolean;
 
   /**
    * Android and iOS
@@ -164,6 +177,47 @@ export type NotificationFields = {
    * notification replaces it. Maps to the FCM notification.tag field.
    */
   tag?: string;
+
+  /**
+   * Android and iOS
+   *
+   * An identifier for visually grouping notifications. Notifications with the
+   * same threadId are stacked into one group; none is replaced or removed.
+   * On iOS, maps to aps.thread-id. On Android, grouping only applies to
+   * notifications that expo-notifications 58.1.1 or later presents.
+   */
+  threadId?: string;
+
+  /**
+   * iOS Only
+   *
+   * The identifier of the window brought forward. Maps to aps.target-content-id.
+   */
+  targetContentId?: string;
+
+  /**
+   * iOS Only
+   *
+   * A score between 0 and 1 that the system uses to pick which notification to
+   * feature in a summary. Higher is more relevant. Maps to aps.relevance-score.
+   */
+  relevanceScore?: number;
+
+  /**
+   * iOS Only
+   *
+   * The criteria the system evaluates to determine if it displays the
+   * notification in the current Focus. Maps to aps.filter-criteria.
+   */
+  filterCriteria?: string;
+
+  /**
+   * Android Only
+   *
+   * The notification's icon: the name of an Android drawable resource.
+   * Defaults to the icon specified in the config plugin.
+   */
+  icon?: string;
 };
 
 export const vNotificationStatus = v.union(
